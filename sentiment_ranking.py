@@ -1,7 +1,6 @@
+from utils.neutral_words import neutral_words
 from utils.positive_words import positive_words
 from utils.negative_words import negative_words
-from utils.neutral_words import neutral_words
-import sqlite3
 from pymongo import MongoClient
 
 client = MongoClient("mongodb://localhost:27017/")
@@ -11,11 +10,21 @@ words_collection = database.get_collection("words")
 analysis_collection = database.get_collection("analysis")
 analysis_doc_id = "default"
 
+
+analysis_collection.delete_many({})
 analysis_collection.insert_one({"id": analysis_doc_id})
+
 
 # TEXT FILE -> Paragraphs -> Sentences -> Words (negative word / positive word / neutral word)
 
+def is_empty(text):
+    text = text.strip()
+    return len(text) == 0
+
+
 def score_paragraph(paragraph):
+    if is_empty(paragraph):
+        pass
     paragraph_score = 0
     sentences = paragraph.split(".")
     analysis_collection.update_one(
@@ -69,6 +78,8 @@ def score_sentence(sentence: str):
     :param sentence: Sentence to be analyzed
     :return: sentiment score for the sentence
     """
+    if is_empty(sentence):
+        pass
     res = 0
     words = sentence.split()
     total_number_of_words = len(words)
@@ -102,6 +113,8 @@ def score_sentence(sentence: str):
 
 
 def analyze_word(word):
+    if is_empty(word):
+        pass
     """
     Analyze score for given word.
     :param word: word to be analyzed
@@ -125,7 +138,9 @@ def analyze_word(word):
             }}
         )
         return - 1
-    return 0
+    return 0  # if neutral
+
+
 def positive_check(word):
     return word in positive_words
 
